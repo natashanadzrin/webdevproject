@@ -20,17 +20,27 @@ document.addEventListener('keydown', function (event) {
     }
 });
 
+// ---------- Text in English and Bahasa Melayu ----------
+// PHP writes the page's language in <html lang="en"> or <html lang="ms">.
+const TEXTS = {
+    en: { required: 'This field is required.', noMatch: 'The passwords do not match.',
+          tooBig: 'The file must be %s MB or smaller.', play: 'Play', pause: 'Pause' },
+    ms: { required: 'Ruangan ini wajib diisi.', noMatch: 'Kata laluan tidak sepadan.',
+          tooBig: 'Fail mestilah %s MB atau lebih kecil.', play: 'Main', pause: 'Jeda' }
+};
+const TEXT = TEXTS[document.documentElement.lang] || TEXTS.en;
+
 // ---------- Form validation ----------
 // For quick feedback only. PHP checks everything again on the server.
 function getError(input) {
-    if (input.validity.valueMissing) return 'This field is required.';
+    if (input.validity.valueMissing) return TEXT.required;
     // data-match="password" means: must equal the field with that id
     if (input.dataset.match && input.value !== document.getElementById(input.dataset.match).value) {
-        return 'The passwords do not match.';
+        return TEXT.noMatch;
     }
     // data-max-mb="5" on a file input means: no larger than 5 MB
     if (input.dataset.maxMb && input.files[0] && input.files[0].size > input.dataset.maxMb * 1024 * 1024) {
-        return 'The file must be ' + input.dataset.maxMb + ' MB or smaller.';
+        return TEXT.tooBig.replace('%s', input.dataset.maxMb);
     }
     if (input.validity.valid) return '';
     return input.dataset.message || input.validationMessage;
@@ -320,7 +330,7 @@ function loadFlip(flip) {
 
 // Pictures only move while they are on the screen
 function updateFlip(flip) {
-    flip.button.firstElementChild.textContent = flip.playing ? 'Pause' : 'Play';
+    flip.button.firstElementChild.textContent = flip.playing ? TEXT.pause : TEXT.play;
     (flip.animations || []).forEach(function (animation) {
         if (flip.playing && flip.visible) {
             animation.play();

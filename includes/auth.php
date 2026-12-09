@@ -5,6 +5,7 @@
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/lang.php';          // English / Bahasa Melayu
 
 const MAX_ATTEMPTS = 5;      // failed logins allowed per email
 const LOCK_SECONDS = 300;    // lock time: 5 minutes
@@ -49,7 +50,7 @@ function csrf_check(): void
 {
     // hash_equals() compares in constant time, so the token cannot be guessed by timing
     if (!hash_equals(csrf_token(), post_text('csrf_token'))) {
-        error_page(403, 'Request blocked', 'The security token is missing or has expired. Please reload the form and try again.');
+        error_page(403, t('Request blocked'), t('The security token is missing or has expired. Please reload the form and try again.'));
     }
 }
 
@@ -88,7 +89,7 @@ function require_login(): array
             $_SESSION['after_login'] = $_SERVER['SCRIPT_NAME']
                 . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']);
         }
-        set_flash('error', 'Please log in to continue.');
+        set_flash('error', t('Please log in to continue.'));
         redirect('login.php');
     }
     return $user;
@@ -99,7 +100,7 @@ function require_admin(): array
 {
     $user = require_login();
     if ($user['role'] !== 'admin') {
-        error_page(403, 'Access denied', 'This page is for administrators only.');
+        error_page(403, t('Access denied'), t('This page is for administrators only.'));
     }
     return $user;
 }

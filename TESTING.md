@@ -74,3 +74,4 @@ Fill in the **Result** column (Pass or Fail) as you test, and take screenshots f
 | A11 | Responsive layout | Press Ctrl+Shift+M in F12 and view pages at 360, 768 and 1280px. | Pages do not scroll sideways. Wide tables scroll inside their own box. | |
 | A12 | Slow connection | In F12 > Network, choose 3G or "Slow 3G" and reload Home. | The page is readable within a few seconds. | |
 | A13 | Reduced motion | In Windows Settings, search for "animation effects" and turn them off. Reload the site. Turn them back on afterwards. | Pages appear without animations, and everything still works. | |
+| A14 | English and Bahasa Melayu | Click **BM** in the header and visit every page, then submit an empty Register form. Click **EN**. Close and reopen the browser. | Menus, headings, buttons, messages and sign descriptions are in Malay, and switching keeps you on the same page. Form errors are in Malay. After **EN** the site is in English, and the choice is remembered. | |

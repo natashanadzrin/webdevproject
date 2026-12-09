@@ -25,21 +25,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ----- Validation for both forms -----
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
-        $errors['email'] = 'Enter a valid email address.';
+        $errors['email'] = t('Enter a valid email address.');
     }
 
     if ($mode === 'register') {
         // ----- REGISTER -----
         if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
-            $errors['name'] = 'Name must be 2 to 100 characters.';
+            $errors['name'] = t('Name must be 2 to 100 characters.');
         }
         // bcrypt only uses the first 72 bytes, so we do not accept more
         if (strlen($password) < 8 || strlen($password) > 72
             || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            $errors['password'] = 'Password must be 8 to 72 characters with letters and numbers.';
+            $errors['password'] = t('Password must be 8 to 72 characters with letters and numbers.');
         }
         if ($password !== $confirm) {
-            $errors['confirm'] = 'The passwords do not match.';
+            $errors['confirm'] = t('The passwords do not match.');
         }
 
         if (!$errors) {
@@ -48,24 +48,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)');
                 $stmt->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
                 log_in((int) $pdo->lastInsertId());
-                set_flash('success', 'Your account has been created. Welcome!');
+                set_flash('success', t('Your account has been created. Welcome!'));
                 redirect('index.php');
             } catch (PDOException $ex) {
                 if ($ex->getCode() !== '23000') {   // 23000 = UNIQUE email already exists
                     throw $ex;
                 }
-                $errors['email'] = 'This email is already registered.';
+                $errors['email'] = t('This email is already registered.');
             }
         }
     } else {
         // ----- LOGIN -----
         if ($password === '') {
-            $errors['password'] = 'Enter your password.';
+            $errors['password'] = t('Enter your password.');
         }
 
         if (!$errors) {
             if (is_locked($email)) {
-                $errors['form'] = 'Too many failed attempts. Please wait 5 minutes and try again.';
+                $errors['form'] = t('Too many failed attempts. Please wait 5 minutes and try again.');
             } else {
                 $stmt = $pdo->prepare('SELECT id, password_hash FROM users WHERE email = ?');
                 $stmt->execute([$email]);
@@ -89,25 +89,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 record_failure($email);
                 // Same message for a wrong email or a wrong password
-                $errors['form'] = 'Incorrect email or password.';
+                $errors['form'] = t('Incorrect email or password.');
             }
         }
     }
 }
 
-$pageTitle = $mode === 'register' ? 'Register' : 'Login';
+$pageTitle = $mode === 'register' ? t('Register') : t('Login');
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="auth">
 <div class="auth-side" aria-hidden="true">
     <span class="icon icon-hand"></span>
-    <p>Learn to sign. Include everyone.</p>
+    <p><?= e(t('Learn to sign. Include everyone.')) ?></p>
 </div>
 <div class="form-card">
     <h1><?= e($pageTitle) ?></h1>
 
     <?php if (isset($_GET['loggedout']) && !$errors): ?>
-    <div class="alert alert-success" role="status">You have been logged out.</div>
+    <div class="alert alert-success" role="status"><?= e(t('You have been logged out.')) ?></div>
     <?php endif; ?>
     <?php if (isset($errors['form'])): ?>
     <div class="alert alert-error" role="alert"><?= e($errors['form']) ?></div>
@@ -117,23 +117,25 @@ require __DIR__ . '/includes/header.php';
         <?= csrf_field() ?>
 
         <?php if ($mode === 'register'): ?>
-        <label for="name">Name</label>
+        <label for="name"><?= e(t('Name')) ?></label>
         <input type="text" id="name" name="name" value="<?= e($name) ?>" required minlength="2" maxlength="100"
+               data-message="<?= e(t('Name must be 2 to 100 characters.')) ?>"
                autocomplete="name" aria-describedby="name-error"<?= isset($errors['name']) ? ' aria-invalid="true"' : '' ?>>
         <?php field_error($errors, 'name'); ?>
         <?php endif; ?>
 
-        <label for="email">Email</label>
+        <label for="email"><?= e(t('Email')) ?></label>
         <input type="email" id="email" name="email" value="<?= e($email) ?>" required maxlength="150"
+               data-message="<?= e(t('Enter a valid email address.')) ?>"
                autocomplete="email" aria-describedby="email-error"<?= isset($errors['email']) ? ' aria-invalid="true"' : '' ?>>
         <?php field_error($errors, 'email'); ?>
 
-        <label for="password">Password</label>
+        <label for="password"><?= e(t('Password')) ?></label>
         <?php if ($mode === 'register'): ?>
-        <p class="hint" id="password-hint">At least 8 characters, with letters and numbers.</p>
+        <p class="hint" id="password-hint"><?= e(t('At least 8 characters, with letters and numbers.')) ?></p>
         <input type="password" id="password" name="password" required maxlength="72"
                pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,72}"
-               data-message="Password must be 8 to 72 characters with letters and numbers."
+               data-message="<?= e(t('Password must be 8 to 72 characters with letters and numbers.')) ?>"
                autocomplete="new-password" aria-describedby="password-hint password-error"<?= isset($errors['password']) ? ' aria-invalid="true"' : '' ?>>
         <?php else: ?>
         <input type="password" id="password" name="password" required
@@ -142,7 +144,7 @@ require __DIR__ . '/includes/header.php';
         <?php field_error($errors, 'password'); ?>
 
         <?php if ($mode === 'register'): ?>
-        <label for="confirm">Confirm password</label>
+        <label for="confirm"><?= e(t('Confirm password')) ?></label>
         <input type="password" id="confirm" name="confirm" required data-match="password"
                autocomplete="new-password" aria-describedby="confirm-error"<?= isset($errors['confirm']) ? ' aria-invalid="true"' : '' ?>>
         <?php field_error($errors, 'confirm'); ?>
@@ -152,9 +154,9 @@ require __DIR__ . '/includes/header.php';
     </form>
 
     <?php if ($mode === 'register'): ?>
-    <p>Already have an account? <a href="<?= e(url('login.php')) ?>">Login</a></p>
+    <p><?= e(t('Already have an account?')) ?> <a href="<?= e(url('login.php')) ?>"><?= e(t('Login')) ?></a></p>
     <?php else: ?>
-    <p>New here? <a href="<?= e(url('login.php?mode=register')) ?>">Create an account</a></p>
+    <p><?= e(t('New here?')) ?> <a href="<?= e(url('login.php?mode=register')) ?>"><?= e(t('Create an account')) ?></a></p>
     <?php endif; ?>
 </div>
 </div>

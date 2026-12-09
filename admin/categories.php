@@ -21,7 +21,9 @@ function find_category(int $id): array
 $errors      = [];
 $editId      = 0;      // 0 = new category
 $name        = '';
+$nameMs      = '';      // Malay (optional)
 $description = '';
+$descriptionMs = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -47,23 +49,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // ---------- CREATE or UPDATE ----------
-    $name        = post_text('name');
-    $description = post_text('description');
+    $name          = post_text('name');
+    $nameMs        = post_text('name_ms');
+    $description   = post_text('description');
+    $descriptionMs = post_text('description_ms');
     if (mb_strlen($name) < 2 || mb_strlen($name) > 60) {
         $errors['name'] = 'Name must be 2 to 60 characters.';
     }
+    if (mb_strlen($nameMs) > 60) {
+        $errors['name_ms'] = 'Malay name must be 60 characters or fewer.';
+    }
     if (mb_strlen($description) > 255) {
         $errors['description'] = 'Description must be 255 characters or fewer.';
+    }
+    if (mb_strlen($descriptionMs) > 255) {
+        $errors['description_ms'] = 'Malay description must be 255 characters or fewer.';
     }
 
     if (!$errors) {
         try {
             if ($editId > 0) {
-                $stmt = $pdo->prepare('UPDATE categories SET name = ?, description = ? WHERE id = ?');
-                $stmt->execute([$name, $description, $editId]);
+                $stmt = $pdo->prepare('UPDATE categories SET name = ?, name_ms = ?, description = ?, description_ms = ? WHERE id = ?');
+                $stmt->execute([$name, $nameMs ?: null, $description, $descriptionMs ?: null, $editId]);
             } else {
-                $stmt = $pdo->prepare('INSERT INTO categories (name, description) VALUES (?, ?)');
-                $stmt->execute([$name, $description]);
+                $stmt = $pdo->prepare('INSERT INTO categories (name, name_ms, description, description_ms) VALUES (?, ?, ?, ?)');
+                $stmt->execute([$name, $nameMs ?: null, $description, $descriptionMs ?: null]);
             }
             set_flash('success', 'Category saved.');
             redirect('admin/categories.php');
@@ -77,8 +87,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 } elseif (isset($_GET['edit'])) {
     $category    = find_category(get_int('edit'));
     $editId      = (int) $category['id'];
-    $name        = $category['name'];
-    $description = $category['description'];
+    $name          = $category['name'];
+    $nameMs        = (string) $category['name_ms'];
+    $description   = $category['description'];
+    $descriptionMs = (string) $category['description_ms'];
 }
 
 // ---------- READ ----------
@@ -107,10 +119,20 @@ require __DIR__ . '/../includes/admin_nav.php';
                aria-describedby="name-error"<?= isset($errors['name']) ? ' aria-invalid="true"' : '' ?>>
         <?php field_error($errors, 'name'); ?>
 
+        <label for="name_ms">Name in Malay (optional)</label>
+        <input type="text" id="name_ms" name="name_ms" value="<?= e($nameMs) ?>" maxlength="60" lang="ms"
+               aria-describedby="name_ms-error"<?= isset($errors['name_ms']) ? ' aria-invalid="true"' : '' ?>>
+        <?php field_error($errors, 'name_ms'); ?>
+
         <label for="description">Description</label>
         <input type="text" id="description" name="description" value="<?= e($description) ?>" maxlength="255"
                aria-describedby="description-error"<?= isset($errors['description']) ? ' aria-invalid="true"' : '' ?>>
         <?php field_error($errors, 'description'); ?>
+
+        <label for="description_ms">Description in Malay (optional)</label>
+        <input type="text" id="description_ms" name="description_ms" value="<?= e($descriptionMs) ?>" maxlength="255" lang="ms"
+               aria-describedby="description_ms-error"<?= isset($errors['description_ms']) ? ' aria-invalid="true"' : '' ?>>
+        <?php field_error($errors, 'description_ms'); ?>
 
         <button type="submit" class="button">Save</button>
         <?php if ($editId): ?>
@@ -122,11 +144,12 @@ require __DIR__ . '/../includes/admin_nav.php';
 <h2>All categories</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="All categories">
     <table>
-        <thead><tr><th scope="col">Name</th><th scope="col">Description</th><th scope="col">Signs</th><th scope="col">Actions</th></tr></thead>
+        <thead><tr><th scope="col">Name</th><th scope="col">Malay name</th><th scope="col">Description</th><th scope="col">Signs</th><th scope="col">Actions</th></tr></thead>
         <tbody>
             <?php foreach ($categories as $row): ?>
             <tr>
                 <td><?= e($row['name']) ?></td>
+                <td lang="ms"><?= e($row['name_ms']) ?></td>
                 <td><?= e($row['description']) ?></td>
                 <td><?= e($row['sign_count']) ?></td>
                 <td>

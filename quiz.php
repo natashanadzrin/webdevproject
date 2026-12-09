@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // The key is different if the user started another quiz in a second tab
     if (!$quiz || !hash_equals($quiz['key'], post_text('quiz_key'))) {
-        set_flash('error', 'This quiz has expired. Please start a new one.');
+        set_flash('error', t('This quiz has expired. Please start a new one.'));
         redirect('quiz.php');
     }
 
@@ -66,11 +66,11 @@ $category = null;
 
 if (!$result && isset($_GET['category'])) {
     $id   = filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT);
-    $stmt = $pdo->prepare('SELECT id, name FROM categories WHERE id = ?');
+    $stmt = $pdo->prepare('SELECT id, name, name_ms FROM categories WHERE id = ?');
     $stmt->execute([$id ?: 0]);
     $category = $stmt->fetch();
     if (!$category) {
-        error_page(404, 'Quiz not found', 'This quiz category does not exist.');
+        error_page(404, t('Quiz not found'), t('This quiz category does not exist.'));
     }
 
     // Pick random active questions from this category
@@ -86,7 +86,7 @@ if (!$result && isset($_GET['category'])) {
     $questions = $stmt->fetchAll();
 
     if (!$questions) {
-        set_flash('error', 'This category has no quiz questions yet.');
+        set_flash('error', t('This category has no quiz questions yet.'));
         redirect('quiz.php');
     }
 
@@ -107,12 +107,12 @@ if (!$result && isset($_GET['category'])) {
     $_SESSION['quiz'] = [
         'key'         => bin2hex(random_bytes(16)),
         'category_id' => $category['id'],
-        'category'    => $category['name'],
+        'category'    => local($category, 'name'),
         'questions'   => $questions,
     ];
 }
 
-$pageTitle = $category ? 'Quiz: ' . $category['name'] : 'Quiz';
+$pageTitle = $category ? t('Quiz: %s', local($category, 'name')) : t('Quiz');
 require __DIR__ . '/includes/header.php';
 ?>
 
@@ -122,45 +122,48 @@ require __DIR__ . '/includes/header.php';
 <div class="score-head">
 <?php percent_ring($percent); ?>
 <div>
-<h1>Your score: <?= e($result['score']) ?> out of <?= e($result['total']) ?></h1>
-<p>Category: <?= e($result['category']) ?></p>
+<h1><?= e(t('Your score: %d out of %d', $result['score'], $result['total'])) ?></h1>
+<p><?= e(t('Category: %s', $result['category'])) ?></p>
 <?php if ($percent >= 60): ?>
 <p>
     <span class="applause" aria-hidden="true"><span class="icon icon-hand"></span><span class="icon icon-hand"></span><span class="icon icon-hand"></span></span>
-    Well done! Waving hands is how Deaf people applaud.
+    <?= e(t('Well done! Waving hands is how Deaf people applaud.')) ?>
 </p>
 <?php endif; ?>
 <?php if ($result['saved']): ?>
-<p>Your score has been saved in <a href="<?= e(url('progress.php')) ?>">My Progress</a>.</p>
+<p><?= t_html('Your score has been saved in %s.', '<a href="' . e(url('progress.php')) . '">' . e(t('My Progress')) . '</a>') ?></p>
 <?php else: ?>
-<p><a href="<?= e(url('login.php')) ?>">Log in</a> before your next quiz to save your scores.</p>
+<p><?= t_html('%s before your next quiz to save your scores.', '<a href="' . e(url('login.php')) . '">' . e(t('Log in')) . '</a>') ?></p>
 <?php endif; ?>
 </div>
 </div>
 </div>
 
-<h2>Your answers</h2>
+<h2><?= e(t('Your answers')) ?></h2>
 <ol class="answers">
     <?php foreach ($result['review'] as $item): ?>
     <li<?= $item['correct'] ? ' class="is-correct"' : '' ?>>
         <?php if ($item['correct']): ?>
-        <strong class="text-success">Correct:</strong> <?= e($item['word']) ?>
+        <strong class="text-success"><?= e(t('Correct:')) ?></strong> <?= e($item['word']) ?>
         <?php else: ?>
-        <strong class="text-error">Wrong:</strong> you chose <?= e($item['given'] ?: 'nothing') ?>. The answer is <?= e($item['word']) ?>.
+        <strong class="text-error"><?= e(t('Wrong:')) ?></strong>
+        <?= e($item['given'] !== ''
+            ? t('you chose %s. The answer is %s.', $item['given'], $item['word'])
+            : t('no answer. The answer is %s.', $item['word'])) ?>
         <?php endif; ?>
     </li>
     <?php endforeach; ?>
 </ol>
 <p>
-    <a class="button" href="<?= e(url('quiz.php?category=' . $result['category_id'])) ?>">Try again</a>
-    <a class="button button-outline" href="<?= e(url('quiz.php')) ?>">Choose another quiz</a>
+    <a class="button" href="<?= e(url('quiz.php?category=' . $result['category_id'])) ?>"><?= e(t('Try again')) ?></a>
+    <a class="button button-outline" href="<?= e(url('quiz.php')) ?>"><?= e(t('Choose another quiz')) ?></a>
 </p>
 
 <?php elseif ($category): /* ----- QUESTIONS ----- */ ?>
 <div class="page-head">
 <h1><?= e($pageTitle) ?></h1>
 <?php if (!$user): ?>
-<p>You are not logged in, so your score will not be saved.</p>
+<p><?= e(t('You are not logged in, so your score will not be saved.')) ?></p>
 <?php endif; ?>
 </div>
 
@@ -171,8 +174,8 @@ require __DIR__ . '/includes/header.php';
     <div class="card-grid card-grid-wide">
         <?php foreach ($questions as $number => $question): ?>
         <fieldset class="card sign">
-            <legend>Question <?= $number + 1 ?>: <?= e($question['question_text']) ?></legend>
-            <?php sign_media($question, 'Sign for question ' . ($number + 1)); ?>
+            <legend><?= e(t('Question %d: %s', $number + 1, t($question['question_text']))) ?></legend>
+            <?php sign_media($question, t('Sign for question %d', $number + 1)); ?>
             <?php foreach ($question['options'] as $option): ?>
             <label class="option">
                 <input type="radio" name="answers[<?= $number ?>]" value="<?= e($option) ?>" required>
@@ -185,27 +188,27 @@ require __DIR__ . '/includes/header.php';
     <div class="quiz-bar">
         <!-- main.js updates the number as questions are answered -->
         <div class="quiz-status">
-            <p><span id="quiz-count">0</span> of <?= count($questions) ?> answered</p>
-            <progress id="quiz-progress" value="0" max="<?= count($questions) ?>" aria-label="Questions answered"></progress>
+            <p><?= t_html('%s of %d answered', '<span id="quiz-count">0</span>', count($questions)) ?></p>
+            <progress id="quiz-progress" value="0" max="<?= count($questions) ?>" aria-label="<?= e(t('Questions answered')) ?>"></progress>
         </div>
-        <button type="submit" class="button">Check my answers</button>
+        <button type="submit" class="button"><?= e(t('Check my answers')) ?></button>
     </div>
 </form>
 
 <?php else: /* ----- CHOOSE A CATEGORY ----- */ ?>
 <?php
 $categories = $pdo->query(
-    'SELECT c.id, c.name, COUNT(q.id) AS question_count
+    'SELECT c.id, c.name, c.name_ms, COUNT(q.id) AS question_count
      FROM categories c
      LEFT JOIN signs s ON s.category_id = c.id AND s.media_url NOT LIKE "%placeholder%"
      LEFT JOIN quiz_questions q ON q.sign_id = s.id AND q.is_active = 1
-     GROUP BY c.id, c.name
+     GROUP BY c.id
      ORDER BY c.id'
 )->fetchAll();
 ?>
 <div class="page-head">
-    <h1>Quiz</h1>
-    <p>Look at each sign and choose the correct word. Each quiz has up to <?= QUESTIONS_PER_QUIZ ?> questions.</p>
+    <h1><?= e(t('Quiz')) ?></h1>
+    <p><?= e(t('Look at each sign and choose the correct word. Each quiz has up to %d questions.', QUESTIONS_PER_QUIZ)) ?></p>
 </div>
 <?php $covers = category_covers(); ?>
 <ul class="card-grid">
@@ -213,11 +216,11 @@ $categories = $pdo->query(
     <li class="card<?= $row['question_count'] > 0 ? ' card-link' : '' ?>">
         <?php card_cover($covers[$row['id']] ?? null); ?>
         <?php if ($row['question_count'] > 0): ?>
-        <h2><a href="<?= e(url('quiz.php?category=' . $row['id'])) ?>"><?= e($row['name']) ?></a></h2>
-        <p class="more"><?= min(QUESTIONS_PER_QUIZ, $row['question_count']) ?> questions</p>
+        <h2><a href="<?= e(url('quiz.php?category=' . $row['id'])) ?>"><?= e(local($row, 'name')) ?></a></h2>
+        <p class="more"><?= e(t('%d questions', min(QUESTIONS_PER_QUIZ, $row['question_count']))) ?></p>
         <?php else: ?>
-        <h2><?= e($row['name']) ?></h2>
-        <p class="muted">No questions yet</p>
+        <h2><?= e(local($row, 'name')) ?></h2>
+        <p class="muted"><?= e(t('No questions yet')) ?></p>
         <?php endif; ?>
     </li>
     <?php endforeach; ?>

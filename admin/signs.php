@@ -38,7 +38,7 @@ $errors   = [];
 $showForm = false;
 // A new, empty sign. Without an upload it uses the placeholder image.
 $sign = [
-    'id' => 0, 'category_id' => 0, 'word' => '', 'description' => '',
+    'id' => 0, 'category_id' => 0, 'word' => '', 'description' => '', 'description_ms' => '',
     'media_type' => 'image', 'media_url' => PLACEHOLDER, 'still_url' => null,
 ];
 
@@ -71,6 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $showForm            = true;
     $sign['word']        = post_text('word');
     $sign['description'] = post_text('description');
+    $sign['description_ms'] = post_text('description_ms');   // Malay (optional)
     $sign['category_id'] = (int) post_text('category_id');
 
     if ($sign['word'] === '' || mb_strlen($sign['word']) > 100) {
@@ -78,6 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (mb_strlen($sign['description']) < 5 || mb_strlen($sign['description']) > 2000) {
         $errors['description'] = 'Description must be 5 to 2000 characters.';
+    }
+    if (mb_strlen($sign['description_ms']) > 2000) {
+        $errors['description_ms'] = 'Malay description must be 2000 characters or fewer.';
     }
     if (!in_array($sign['category_id'], $categoryIds, true)) {
         $errors['category_id'] = 'Choose a category from the list.';
@@ -121,18 +125,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sign['still_url'] = save_upload('still', $stillExt);
         }
 
-        $values = [$sign['category_id'], $sign['word'], $sign['description'],
+        $values = [$sign['category_id'], $sign['word'], $sign['description'], $sign['description_ms'] ?: null,
                    $sign['media_type'], $sign['media_url'], $sign['still_url']];
         if ($id > 0) {
             $stmt = $pdo->prepare(
-                'UPDATE signs SET category_id = ?, word = ?, description = ?,
+                'UPDATE signs SET category_id = ?, word = ?, description = ?, description_ms = ?,
                         media_type = ?, media_url = ?, still_url = ? WHERE id = ?'
             );
             $values[] = $id;
         } else {
             $stmt = $pdo->prepare(
-                'INSERT INTO signs (category_id, word, description, media_type, media_url, still_url)
-                 VALUES (?, ?, ?, ?, ?, ?)'
+                'INSERT INTO signs (category_id, word, description, description_ms, media_type, media_url, still_url)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
             );
         }
         $stmt->execute($values);
@@ -189,6 +193,12 @@ require __DIR__ . '/../includes/admin_nav.php';
                   aria-describedby="description-error"<?= isset($errors['description']) ? ' aria-invalid="true"' : '' ?>><?= e($sign['description']) ?></textarea>
         <?php field_error($errors, 'description'); ?>
 
+        <label for="description_ms">Description in Malay (optional)</label>
+        <p class="hint" id="description_ms-hint">Shown when the site is in Bahasa Melayu. If empty, the English description is shown.</p>
+        <textarea id="description_ms" name="description_ms" rows="5" maxlength="2000" lang="ms"
+                  aria-describedby="description_ms-hint description_ms-error"<?= isset($errors['description_ms']) ? ' aria-invalid="true"' : '' ?>><?= e($sign['description_ms']) ?></textarea>
+        <?php field_error($errors, 'description_ms'); ?>
+
         <label for="youtube">YouTube link (optional)</label>
         <p class="hint" id="youtube-hint">If you also upload a file below, the file is used instead.</p>
         <input type="url" id="youtube" name="youtube" value="<?= e($youtubeLink) ?>" maxlength="200"
@@ -239,6 +249,9 @@ $signs = $pdo->query(
             $todo = [];
             if (str_starts_with($row['description'], '[TO DO]')) {
                 $todo[] = 'description';
+            }
+            if (empty($row['description_ms'])) {
+                $todo[] = 'Malay description';
             }
             if ($row['media_url'] === PLACEHOLDER) {
                 $todo[] = 'media';

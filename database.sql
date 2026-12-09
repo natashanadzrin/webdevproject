@@ -19,9 +19,11 @@ CREATE TABLE users (
 ) ENGINE=InnoDB;
 
 CREATE TABLE categories (
-    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name        VARCHAR(60) NOT NULL UNIQUE,
-    description VARCHAR(255) NOT NULL DEFAULT ''
+    id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name           VARCHAR(60) NOT NULL UNIQUE,
+    name_ms        VARCHAR(60) NULL,             -- Malay name (empty = show English)
+    description    VARCHAR(255) NOT NULL DEFAULT '',
+    description_ms VARCHAR(255) NULL             -- Malay description
 ) ENGINE=InnoDB;
 
 CREATE TABLE signs (
@@ -29,6 +31,7 @@ CREATE TABLE signs (
     category_id INT UNSIGNED NOT NULL,
     word        VARCHAR(100) NOT NULL,
     description TEXT NOT NULL,                    -- handshape and movement
+    description_ms TEXT NULL,                     -- the same in Malay (empty = show English)
     media_type  ENUM('video','gif','image','youtube') NOT NULL DEFAULT 'image',
     media_url   VARCHAR(255) NOT NULL,            -- file path, or YouTube video id
     still_url   VARCHAR(255) NULL,                -- still image for Lite Mode
@@ -99,75 +102,74 @@ INSERT INTO users (id, name, email, password_hash, role) VALUES
 (1, 'Site Admin',  'admin@isyaratku.test', '$2y$10$nbL/7EWVKTA5LM2J23Jd7eESHKvu0RmuaT665RIKcWI7McrGBA2YK', 'admin'),
 (2, 'Sample User', 'user@isyaratku.test',  '$2y$10$m5VXz7pkEDJ1WPx1uxl4huxvDkdKF4XnqCGLXn9aa811/NWd0Pww6',  'user');
 
-INSERT INTO categories (id, name, description) VALUES
-(1, 'Alphabet',          'Fingerspelling letters, useful for names and new words.'),
-(2, 'Numbers',           'Basic counting signs.'),
-(3, 'Greetings',         'Polite everyday greetings and expressions.'),
-(4, 'Family',            'Signs for the people closest to you.'),
-(5, 'Food',              'Common words for eating and drinking.'),
-(6, 'Emergency Phrases', 'Important signs for urgent situations.'),
-(7, 'Campus Words',      'Useful signs for university life.');
+INSERT INTO categories (id, name, name_ms, description, description_ms) VALUES
+(1, 'Alphabet', 'Abjad',          'Fingerspelling letters, useful for names and new words.', 'Huruf ejaan jari, berguna untuk nama dan perkataan baharu.'),
+(2, 'Numbers', 'Nombor',           'Basic counting signs.', 'Isyarat asas untuk mengira.'),
+(3, 'Greetings', 'Ucapan',         'Polite everyday greetings and expressions.', 'Ucapan dan ungkapan harian yang sopan.'),
+(4, 'Family', 'Keluarga',            'Signs for the people closest to you.', 'Isyarat untuk orang yang paling rapat dengan anda.'),
+(5, 'Food', 'Makanan',              'Common words for eating and drinking.', 'Perkataan biasa untuk makan dan minum.'),
+(6, 'Emergency Phrases', 'Frasa Kecemasan', 'Important signs for urgent situations.', 'Isyarat penting untuk situasi kecemasan.'),
+(7, 'Campus Words', 'Perkataan Kampus',      'Useful signs for university life.', 'Isyarat berguna untuk kehidupan di universiti.');
 
 -- YouTube videos: Bahasa Isyarat Malaysia by MFD (Malaysian Federation of the Deaf).
 -- Descriptions that start with [TO DO] still have to be written.
-INSERT INTO signs (category_id, word, description, media_type, media_url) VALUES
-(1, 'A', 'Fingerspelled letter A in the BIM manual alphabet. Used to spell names and words that have no sign of their own.', 'youtube', 'mrtQKEIWYqc'),
-(1, 'B', 'Fingerspelled letter B in the BIM manual alphabet.', 'youtube', 'LdM4S6BST0g'),
-(1, 'C', 'Fingerspelled letter C in the BIM manual alphabet.', 'youtube', 'Fbv-7HAS5wU'),
-(1, 'D', 'Fingerspelled letter D in the BIM manual alphabet.', 'youtube', 'XKbgTKnANcY'),
-(1, 'I', 'Fingerspelled letter I in the BIM manual alphabet.', 'youtube', 'xGonomZ36bw'),
-(2, '1, Satu (One)', 'The number one.', 'youtube', 'vOyAXUVWJL4'),
-(2, '2, Dua (Two)', 'The number two.', 'youtube', 'CT5FP-m9Rxk'),
-(2, '3, Tiga (Three)', 'The number three.', 'youtube', 'QvoSdxYjJQs'),
-(2, '4, Empat (Four)', 'The number four.', 'youtube', 'fTG6rB5aWxI'),
-(2, '5, Lima (Five)', 'The number five.', 'youtube', 'j1aq6NX9szI'),
-(3, 'Hai, Hello (Hi, Hello)', 'A casual greeting for friends and classmates when you meet them.', 'youtube', 'J3Yts6SKxOQ'),
-(3, 'Terima kasih (Thank you)', 'Shows thanks after someone helps you or gives you something.', 'youtube', 'uQiZ5mBhers'),
-(3, 'Maaf (Sorry)', 'Apologises for a mistake. (BIM SignBank lists this as Maaf (II); Maaf (I) means \'excuse me\'.)', 'youtube', 'WzP6REJMWwg'),
-(3, 'Apa khabar (How are you)', 'Asks how someone is doing. Usually follows a greeting.', 'youtube', 'pIH-Ma-NyXw'),
-(4, 'Emak, Ibu (Mother, Mom)', 'Refers to your mother.', 'youtube', 'xqtJtDP7zBE'),
-(4, 'Bapa, Ayah (Father, Dad)', 'Refers to your father.', 'youtube', '387R2ObhNFk'),
-(4, 'Abang (Elder brother)', 'Refers to an older brother. Also used to address an older man politely.', 'youtube', 'LoGOEPehHa4'),
-(4, 'Kakak (Elder sister)', 'Refers to an older sister. Also used to address an older woman politely.', 'youtube', 'U4Mf_p9DM0E'),
-(5, 'Makan, Makanan (Eat, Food)', 'Means to eat, or food in general. Useful for asking someone to join a meal.', 'youtube', 'TjRPpGqBfDM'),
-(5, 'Minum, Minuman (Drink, Drinks)', 'Means to drink, or a drink. Useful when ordering at a stall.', 'youtube', '_3VQDFUTPgU'),
-(5, 'Nasi (Rice)', 'Cooked rice, the base of most Malaysian meals.', 'youtube', 'x3MUXiqqXIk'),
-(5, 'Air (Water)', 'Water, for drinking or in general.', 'youtube', '6OcFfrXHt6Y'),
-(6, 'Tolong / Bantu (Help, Assist)', 'Asks for help or offers help. Different from \'Tolong(lah)\', which means \'please\'.', 'youtube', 'NV1FIqb3k-0'),
-(6, 'Sakit, Penyakit (Sick, Disease)', 'Says that someone is ill or in pain.', 'youtube', 'Bt95tREA6cw'),
-(6, 'Polis (Police)', 'The police. Useful when reporting a crime or asking for help.', 'youtube', 'xCWQ58uHY40'),
-(6, 'Hospital', 'The hospital. Useful for giving or asking directions in an emergency.', 'youtube', 'C4iZeB0Hw1c'),
-(7, 'Pelajar (Student)', 'A student at a school, college or university.', 'youtube', 'v6XUWKmZ8HI'),
-(7, 'Pensyarah (Lecturer)', 'A university or college lecturer.', 'youtube', 'fMYSYS7zuZQ'),
-(7, 'Perpustakaan (Library)', 'The library.', 'youtube', 'yG12wX1g4Fk'),
-(7, 'Kelas (Class)', 'A class or classroom.', 'youtube', 'Dtpt1rppR4s'),
-(1, 'E', 'Fingerspelled letter E in the BIM manual alphabet.', 'youtube', 'Sxv8yrdfT9Q'),
-(1, 'F', 'Fingerspelled letter F in the BIM manual alphabet.', 'youtube', 'AcSxG1__wxs'),
-(1, 'G', 'Fingerspelled letter G in the BIM manual alphabet.', 'youtube', 'l-MF20_qOWs'),
-(1, 'H', 'Fingerspelled letter H in the BIM manual alphabet.', 'youtube', 'UujVOdmfQNI'),
-(1, 'J', 'Fingerspelled letter J in the BIM manual alphabet.', 'youtube', 'HeGhbHKOK9k'),
--- K to Z: drawings from BIM SignBank (bimsignbank.org) by MFD. The files are numbered, so that their names do not give away quiz answers.
-(1, 'K', 'Fingerspelled letter K in the BIM manual alphabet.', 'image', 'assets/media/letters/11.webp'),
-(1, 'L', 'Fingerspelled letter L in the BIM manual alphabet.', 'image', 'assets/media/letters/12.webp'),
-(1, 'M', 'Fingerspelled letter M in the BIM manual alphabet.', 'image', 'assets/media/letters/13.webp'),
-(1, 'N', 'Fingerspelled letter N in the BIM manual alphabet.', 'image', 'assets/media/letters/14.webp'),
-(1, 'O', 'Fingerspelled letter O in the BIM manual alphabet.', 'image', 'assets/media/letters/15.webp'),
-(1, 'P', 'Fingerspelled letter P in the BIM manual alphabet.', 'image', 'assets/media/letters/16.webp'),
-(1, 'Q', 'Fingerspelled letter Q in the BIM manual alphabet.', 'image', 'assets/media/letters/17.webp'),
-(1, 'R', 'Fingerspelled letter R in the BIM manual alphabet.', 'image', 'assets/media/letters/18.webp'),
-(1, 'S', 'Fingerspelled letter S in the BIM manual alphabet.', 'image', 'assets/media/letters/19.webp'),
-(1, 'T', 'Fingerspelled letter T in the BIM manual alphabet.', 'image', 'assets/media/letters/20.webp'),
-(1, 'U', 'Fingerspelled letter U in the BIM manual alphabet.', 'image', 'assets/media/letters/21.webp'),
-(1, 'V', 'Fingerspelled letter V in the BIM manual alphabet.', 'image', 'assets/media/letters/22.webp'),
-(1, 'W', 'Fingerspelled letter W in the BIM manual alphabet.', 'image', 'assets/media/letters/23.webp'),
-(1, 'X', 'Fingerspelled letter X in the BIM manual alphabet.', 'image', 'assets/media/letters/24.webp'),
-(1, 'Y', 'Fingerspelled letter Y in the BIM manual alphabet.', 'image', 'assets/media/letters/25.webp'),
-(1, 'Z', 'Fingerspelled letter Z in the BIM manual alphabet. Draw the letter Z in the air, following the arrows.', 'image', 'assets/media/letters/26.webp'),
-(3, 'Sama-sama (You are welcome)', 'The usual reply when someone says thank you.', 'youtube', 'DBCRj6JNGgk'),
-(4, 'Kawan (Friend)', 'Refers to a friend or classmate.', 'youtube', 'QmiidvjtTM0'),
-(5, 'Nasi lemak', 'Malaysia\'s well-known coconut rice dish, eaten at breakfast or any time.', 'youtube', 'KhvAfNIrEs4'),
-(6, 'Kecemasan (Emergency)', 'Signals an urgent situation that needs immediate attention.', 'youtube', 'NKla-3c8Yr4'),
-(7, 'Universiti (University)', 'A university.', 'youtube', 'bFnPUncCkb4');
+INSERT INTO signs (category_id, word, description, description_ms, media_type, media_url) VALUES
+(1, 'A', 'Fingerspelled letter A in the BIM manual alphabet. Used to spell names and words that have no sign of their own.', 'Huruf A dalam ejaan jari BIM. Digunakan untuk mengeja nama dan perkataan yang tiada isyaratnya sendiri.', 'youtube', 'mrtQKEIWYqc'),
+(1, 'B', 'Fingerspelled letter B in the BIM manual alphabet.', 'Huruf B dalam ejaan jari BIM.', 'youtube', 'LdM4S6BST0g'),
+(1, 'C', 'Fingerspelled letter C in the BIM manual alphabet.', 'Huruf C dalam ejaan jari BIM.', 'youtube', 'Fbv-7HAS5wU'),
+(1, 'D', 'Fingerspelled letter D in the BIM manual alphabet.', 'Huruf D dalam ejaan jari BIM.', 'youtube', 'XKbgTKnANcY'),
+(1, 'I', 'Fingerspelled letter I in the BIM manual alphabet.', 'Huruf I dalam ejaan jari BIM.', 'youtube', 'xGonomZ36bw'),
+(2, '1, Satu (One)', 'The number one.', 'Nombor satu.', 'youtube', 'vOyAXUVWJL4'),
+(2, '2, Dua (Two)', 'The number two.', 'Nombor dua.', 'youtube', 'CT5FP-m9Rxk'),
+(2, '3, Tiga (Three)', 'The number three.', 'Nombor tiga.', 'youtube', 'QvoSdxYjJQs'),
+(2, '4, Empat (Four)', 'The number four.', 'Nombor empat.', 'youtube', 'fTG6rB5aWxI'),
+(2, '5, Lima (Five)', 'The number five.', 'Nombor lima.', 'youtube', 'j1aq6NX9szI'),
+(3, 'Hai, Hello (Hi, Hello)', 'A casual greeting for friends and classmates when you meet them.', 'Ucapan santai untuk rakan dan rakan sekelas apabila anda berjumpa mereka.', 'youtube', 'J3Yts6SKxOQ'),
+(3, 'Terima kasih (Thank you)', 'Shows thanks after someone helps you or gives you something.', 'Menunjukkan penghargaan selepas seseorang membantu anda atau memberi anda sesuatu.', 'youtube', 'uQiZ5mBhers'),
+(3, 'Maaf (Sorry)', 'Apologises for a mistake. (BIM SignBank lists this as Maaf (II); Maaf (I) means \'excuse me\'.)', 'Memohon maaf atas sesuatu kesilapan. (BIM SignBank menyenaraikannya sebagai Maaf (II); Maaf (I) bermaksud \'tumpang tanya\'.)', 'youtube', 'WzP6REJMWwg'),
+(3, 'Apa khabar (How are you)', 'Asks how someone is doing. Usually follows a greeting.', 'Bertanya khabar seseorang. Biasanya digunakan selepas ucapan.', 'youtube', 'pIH-Ma-NyXw'),
+(4, 'Emak, Ibu (Mother, Mom)', 'Refers to your mother.', 'Merujuk kepada ibu anda.', 'youtube', 'xqtJtDP7zBE'),
+(4, 'Bapa, Ayah (Father, Dad)', 'Refers to your father.', 'Merujuk kepada bapa anda.', 'youtube', '387R2ObhNFk'),
+(4, 'Abang (Elder brother)', 'Refers to an older brother. Also used to address an older man politely.', 'Merujuk kepada abang. Juga digunakan untuk memanggil lelaki yang lebih tua dengan sopan.', 'youtube', 'LoGOEPehHa4'),
+(4, 'Kakak (Elder sister)', 'Refers to an older sister. Also used to address an older woman politely.', 'Merujuk kepada kakak. Juga digunakan untuk memanggil wanita yang lebih tua dengan sopan.', 'youtube', 'U4Mf_p9DM0E'),
+(5, 'Makan, Makanan (Eat, Food)', 'Means to eat, or food in general. Useful for asking someone to join a meal.', 'Bermaksud makan, atau makanan secara umum. Berguna untuk mengajak seseorang makan bersama.', 'youtube', 'TjRPpGqBfDM'),
+(5, 'Minum, Minuman (Drink, Drinks)', 'Means to drink, or a drink. Useful when ordering at a stall.', 'Bermaksud minum, atau minuman. Berguna semasa memesan di gerai.', 'youtube', '_3VQDFUTPgU'),
+(5, 'Nasi (Rice)', 'Cooked rice, the base of most Malaysian meals.', 'Nasi yang dimasak, makanan asas kebanyakan hidangan di Malaysia.', 'youtube', 'x3MUXiqqXIk'),
+(5, 'Air (Water)', 'Water, for drinking or in general.', 'Air, untuk diminum atau secara umum.', 'youtube', '6OcFfrXHt6Y'),
+(6, 'Tolong / Bantu (Help, Assist)', 'Asks for help or offers help. Different from \'Tolong(lah)\', which means \'please\'.', 'Meminta atau menawarkan bantuan. Berbeza daripada \'Tolong(lah)\', yang bermaksud \'sila\'.', 'youtube', 'NV1FIqb3k-0'),
+(6, 'Sakit, Penyakit (Sick, Disease)', 'Says that someone is ill or in pain.', 'Menyatakan bahawa seseorang sakit atau berasa sakit.', 'youtube', 'Bt95tREA6cw'),
+(6, 'Polis (Police)', 'The police. Useful when reporting a crime or asking for help.', 'Polis. Berguna semasa melaporkan jenayah atau meminta bantuan.', 'youtube', 'xCWQ58uHY40'),
+(6, 'Hospital', 'The hospital. Useful for giving or asking directions in an emergency.', 'Hospital. Berguna untuk memberi atau bertanya arah semasa kecemasan.', 'youtube', 'C4iZeB0Hw1c'),
+(7, 'Pelajar (Student)', 'A student at a school, college or university.', 'Pelajar di sekolah, kolej atau universiti.', 'youtube', 'v6XUWKmZ8HI'),
+(7, 'Pensyarah (Lecturer)', 'A university or college lecturer.', 'Pensyarah universiti atau kolej.', 'youtube', 'fMYSYS7zuZQ'),
+(7, 'Perpustakaan (Library)', 'The library.', 'Perpustakaan.', 'youtube', 'yG12wX1g4Fk'),
+(7, 'Kelas (Class)', 'A class or classroom.', 'Kelas atau bilik darjah.', 'youtube', 'Dtpt1rppR4s'),
+(1, 'E', 'Fingerspelled letter E in the BIM manual alphabet.', 'Huruf E dalam ejaan jari BIM.', 'youtube', 'Sxv8yrdfT9Q'),
+(1, 'F', 'Fingerspelled letter F in the BIM manual alphabet.', 'Huruf F dalam ejaan jari BIM.', 'youtube', 'AcSxG1__wxs'),
+(1, 'G', 'Fingerspelled letter G in the BIM manual alphabet.', 'Huruf G dalam ejaan jari BIM.', 'youtube', 'l-MF20_qOWs'),
+(1, 'H', 'Fingerspelled letter H in the BIM manual alphabet.', 'Huruf H dalam ejaan jari BIM.', 'youtube', 'UujVOdmfQNI'),
+(1, 'J', 'Fingerspelled letter J in the BIM manual alphabet.', 'Huruf J dalam ejaan jari BIM.', 'youtube', 'HeGhbHKOK9k'),
+(1, 'K', 'Fingerspelled letter K in the BIM manual alphabet.', 'Huruf K dalam ejaan jari BIM.', 'youtube', 'r6Ywn32kki8'),
+(1, 'L', 'Fingerspelled letter L in the BIM manual alphabet.', 'Huruf L dalam ejaan jari BIM.', 'youtube', 'Xn_VXjLL6Cc'),
+(1, 'M', 'Fingerspelled letter M in the BIM manual alphabet.', 'Huruf M dalam ejaan jari BIM.', 'youtube', '-udLp7Vs_D8'),
+(1, 'N', 'Fingerspelled letter N in the BIM manual alphabet.', 'Huruf N dalam ejaan jari BIM.', 'youtube', '2WugHgFRE9k'),
+(1, 'O', 'Fingerspelled letter O in the BIM manual alphabet.', 'Huruf O dalam ejaan jari BIM.', 'youtube', '8SrQFU-OSC0'),
+(1, 'P', 'Fingerspelled letter P in the BIM manual alphabet.', 'Huruf P dalam ejaan jari BIM.', 'youtube', 'Zry4ncgRz7s'),
+(1, 'Q', 'Fingerspelled letter Q in the BIM manual alphabet.', 'Huruf Q dalam ejaan jari BIM.', 'youtube', '4UDPiFs3nys'),
+(1, 'R', 'Fingerspelled letter R in the BIM manual alphabet.', 'Huruf R dalam ejaan jari BIM.', 'youtube', 'HFNc88dL6wQ'),
+(1, 'S', 'Fingerspelled letter S in the BIM manual alphabet.', 'Huruf S dalam ejaan jari BIM.', 'youtube', 'jc58PaoNuiA'),
+(1, 'T', 'Fingerspelled letter T in the BIM manual alphabet.', 'Huruf T dalam ejaan jari BIM.', 'youtube', 'qoB09rjAo88'),
+(1, 'U', 'Fingerspelled letter U in the BIM manual alphabet.', 'Huruf U dalam ejaan jari BIM.', 'youtube', 'n861kdyURPQ'),
+(1, 'V', 'Fingerspelled letter V in the BIM manual alphabet.', 'Huruf V dalam ejaan jari BIM.', 'youtube', 'aQ94CfBI-oc'),
+(1, 'W', 'Fingerspelled letter W in the BIM manual alphabet.', 'Huruf W dalam ejaan jari BIM.', 'youtube', '-P2m7bKLOgg'),
+(1, 'X', 'Fingerspelled letter X in the BIM manual alphabet.', 'Huruf X dalam ejaan jari BIM.', 'youtube', 'S_EV2-nJYPY'),
+(1, 'Y', 'Fingerspelled letter Y in the BIM manual alphabet.', 'Huruf Y dalam ejaan jari BIM.', 'youtube', '0Ii73lt0pmk'),
+(1, 'Z', 'Fingerspelled letter Z in the BIM manual alphabet.', 'Huruf Z dalam ejaan jari BIM.', 'youtube', 'pnS4sNqK0yE'),
+(3, 'Sama-sama (You are welcome)', 'The usual reply when someone says thank you.', 'Balasan biasa apabila seseorang mengucapkan terima kasih.', 'youtube', 'DBCRj6JNGgk'),
+(4, 'Kawan (Friend)', 'Refers to a friend or classmate.', 'Merujuk kepada kawan atau rakan sekelas.', 'youtube', 'QmiidvjtTM0'),
+(5, 'Nasi lemak', 'Malaysia\'s well-known coconut rice dish, eaten at breakfast or any time.', 'Hidangan nasi santan yang terkenal di Malaysia, dimakan semasa sarapan atau pada bila-bila masa.', 'youtube', 'KhvAfNIrEs4'),
+(6, 'Kecemasan (Emergency)', 'Signals an urgent situation that needs immediate attention.', 'Menandakan situasi mendesak yang memerlukan perhatian segera.', 'youtube', 'NKla-3c8Yr4'),
+(7, 'Universiti (University)', 'A university.', 'Universiti.', 'youtube', 'bFnPUncCkb4');
 
 -- One quiz question for every sign
 INSERT INTO quiz_questions (sign_id) SELECT id FROM signs ORDER BY id;

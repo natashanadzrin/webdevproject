@@ -34,7 +34,18 @@ These are for demonstration only. Change them, and set `DEV_MODE` to `false` in 
 3. For an uploaded video or GIF, also add a still image for Lite Mode.
 4. For a new sign, add a question in **Admin > Quiz questions** to use it in quizzes. Signs without media are skipped.
 
-For YouTube signs, quizzes and Lite Mode show small pictures that loop like a GIF. The 40 signs we started with have screenshots of the whole sign, saved in `assets/media/frames/` as `<video id>.webp` (source: Bahasa Isyarat Malaysia by MFD). The letters K to Z are drawings from BIM SignBank by MFD, saved in `assets/media/letters/`. A YouTube sign added later uses three pictures from YouTube instead. In Lite Mode, Watch video loads the full video of one sign. The quiz does not use the YouTube player because it displays the video's title, which is the answer.
+For YouTube signs, quizzes and Lite Mode show small pictures that loop like a GIF. The 56 signs in database.sql have screenshots of the whole sign, saved in `assets/media/frames/` as `<video id>.webp` (source: Bahasa Isyarat Malaysia by MFD). A YouTube sign added later uses three pictures from YouTube instead. In Lite Mode, Watch video loads the full video of one sign. The quiz does not use the YouTube player because it displays the video's title, which is the answer.
+
+## English and Bahasa Melayu
+
+The **EN | BM** buttons in the header switch the whole site. The choice is saved in a cookie for a year.
+
+- Page text is written in English inside `t()`, for example `t('Lessons')`. `includes/lang_ms.php` lists each English text with its Malay translation. Text that is missing from the list is shown in English.
+- Category names and descriptions, and sign descriptions, have a Malay column in the database (`name_ms`, `description_ms`). Fill them in on the admin forms. If one is empty, the English text is shown.
+- Sign words already contain both languages, such as "Terima kasih (Thank you)", so they are not translated.
+- The admin pages are in English only.
+
+To change a translation, edit the right-hand side in `includes/lang_ms.php`. If you change English text in a page, change it on the left-hand side too, or that text stays in English.
 
 ## Credits
 
@@ -70,6 +81,8 @@ webdevproject/
 │   ├── config.php      settings and database connection
 │   ├── auth.php        sessions, login, CSRF, access control
 │   ├── functions.php   helpers, such as e() for safe output
+│   ├── lang.php        language switch, t() and local()
+│   ├── lang_ms.php     Malay translations
 │   ├── upload.php      file upload checks
 │   ├── header.php, nav.php, toolbar.php, footer.php
 │   └── admin_nav.php
@@ -77,7 +90,7 @@ webdevproject/
 │   ├── css/style.css   the only stylesheet
 │   ├── js/prefs.js     loads accessibility preferences
 │   ├── js/main.js      menu, validation, toolbar, videos, animations
-│   └── media/          icons, placeholder image and sign pictures (frames/, letters/)
+│   └── media/          icons, placeholder image and sign pictures (frames/)
 ├── uploads/            uploaded media, cannot run PHP
 ├── database.sql        tables and sample data
 ├── README.md
@@ -89,8 +102,8 @@ webdevproject/
 | Table | Stores | Linked to |
 |---|---|---|
 | `users` | Accounts and roles | |
-| `categories` | Lesson categories | |
-| `signs` | Signs and their media | `categories` |
+| `categories` | Lesson categories, in English and Malay | |
+| `signs` | Signs, their media, and descriptions in English and Malay | `categories` |
 | `quiz_questions` | Questions for each sign | `signs` |
 | `quiz_results` | Quiz scores | `users`, `categories` |
 | `progress` | Signs learned by each user | `users`, `signs` |

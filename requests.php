@@ -19,7 +19,7 @@ function find_own_request(int $id, int $userId): array
     $stmt->execute([$id, $userId]);
     $request = $stmt->fetch();
     if (!$request) {
-        error_page(404, 'Request not found', 'This request does not exist or does not belong to you.');
+        error_page(404, t('Request not found'), t('This request does not exist or does not belong to you.'));
     }
     return $request;
 }
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         find_own_request($editId, $user['id']);
         $stmt = $pdo->prepare('DELETE FROM sign_requests WHERE id = ? AND user_id = ?');
         $stmt->execute([$editId, $user['id']]);
-        set_flash('success', 'Your request has been deleted.');
+        set_flash('success', t('Your request has been deleted.'));
         redirect('requests.php');
     }
 
@@ -50,23 +50,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $word    = post_text('word');
     $message = post_text('message');
     if ($word === '' || mb_strlen($word) > 100) {
-        $errors['word'] = 'Enter a word or topic of up to 100 characters.';
+        $errors['word'] = t('Enter a word or topic of up to 100 characters.');
     }
     if (mb_strlen($message) < 5 || mb_strlen($message) > 1000) {
-        $errors['message'] = 'Message must be 5 to 1000 characters.';
+        $errors['message'] = t('Message must be 5 to 1000 characters.');
     }
 
     if (!$errors && $editId > 0) {
         // Back to 'new', so an admin checks the edited text before it is public again
         $stmt = $pdo->prepare("UPDATE sign_requests SET word = ?, message = ?, status = 'new' WHERE id = ? AND user_id = ?");
         $stmt->execute([$word, $message, $editId, $user['id']]);
-        set_flash('success', 'Your request has been updated.');
+        set_flash('success', t('Your request has been updated.'));
         redirect('requests.php');
     }
     if (!$errors) {
         $stmt = $pdo->prepare('INSERT INTO sign_requests (user_id, word, message) VALUES (?, ?, ?)');
         $stmt->execute([$user['id'], $word, $message]);
-        set_flash('success', 'Thank you! Your request has been sent.');
+        set_flash('success', t('Thank you! Your request has been sent.'));
         redirect('requests.php');
     }
 } elseif (isset($_GET['edit'])) {
@@ -93,7 +93,7 @@ $answered = $pdo->query(
      ORDER BY updated_at DESC LIMIT 20"
 )->fetchAll();
 
-$pageTitle = $editId ? 'Edit Request' : 'Ask / Request a Sign';
+$pageTitle = $editId ? t('Edit Request') : t('Ask / Request a Sign');
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="page-head">
@@ -102,33 +102,34 @@ require __DIR__ . '/includes/header.php';
 
 <?php if ($user): ?>
 <section class="form-card form-left">
-    <h2><?= $editId ? 'Change your request' : 'Send a request' ?></h2>
-    <p class="hint">Once answered, your question may be shown to everyone, without your name.</p>
+    <h2><?= e($editId ? t('Change your request') : t('Send a request')) ?></h2>
+    <p class="hint"><?= e(t('Once answered, your question may be shown to everyone, without your name.')) ?></p>
     <form method="post" action="<?= e(url('requests.php')) ?>" data-validate>
         <?= csrf_field() ?>
         <input type="hidden" name="id" value="<?= e($editId) ?>">
 
-        <label for="word">Word or topic</label>
+        <label for="word"><?= e(t('Word or topic')) ?></label>
         <input type="text" id="word" name="word" value="<?= e($word) ?>" required maxlength="100"
                aria-describedby="word-error"<?= isset($errors['word']) ? ' aria-invalid="true"' : '' ?>>
         <?php field_error($errors, 'word'); ?>
 
-        <label for="message">Your question or message</label>
+        <label for="message"><?= e(t('Your question or message')) ?></label>
         <textarea id="message" name="message" rows="4" required minlength="5" maxlength="1000"
+                  data-message="<?= e(t('Message must be 5 to 1000 characters.')) ?>"
                   aria-describedby="message-error"<?= isset($errors['message']) ? ' aria-invalid="true"' : '' ?>><?= e($message) ?></textarea>
         <?php field_error($errors, 'message'); ?>
 
-        <button type="submit" class="button"><?= $editId ? 'Save changes' : 'Send request' ?></button>
+        <button type="submit" class="button"><?= e($editId ? t('Save changes') : t('Send request')) ?></button>
         <?php if ($editId): ?>
-        <a class="button button-outline" href="<?= e(url('requests.php')) ?>">Cancel</a>
+        <a class="button button-outline" href="<?= e(url('requests.php')) ?>"><?= e(t('Cancel')) ?></a>
         <?php endif; ?>
     </form>
 </section>
 
 <section>
-    <h2>My requests</h2>
+    <h2><?= e(t('My requests')) ?></h2>
     <?php if (!$myRequests): ?>
-    <p>You have not sent any requests yet.</p>
+    <p><?= e(t('You have not sent any requests yet.')) ?></p>
     <?php else: ?>
     <ul class="card-grid">
         <?php foreach ($myRequests as $row): ?>
@@ -137,15 +138,15 @@ require __DIR__ . '/includes/header.php';
             <p><span class="badge badge-<?= e($row['status']) ?>"><?= e(status_label($row['status'])) ?></span></p>
             <p><?= nl2br(e($row['message'])) ?></p>
             <?php if ($row['admin_reply'] !== null): ?>
-            <p class="reply"><strong>Admin reply:</strong> <?= nl2br(e($row['admin_reply'])) ?></p>
+            <p class="reply"><strong><?= e(t('Admin reply:')) ?></strong> <?= nl2br(e($row['admin_reply'])) ?></p>
             <?php endif; ?>
             <div class="actions">
-                <a class="button button-outline button-small" href="<?= e(url('requests.php?edit=' . $row['id'])) ?>" aria-label="Edit <?= e($row['word']) ?>">Edit</a>
-                <form method="post" action="<?= e(url('requests.php')) ?>" data-confirm="Delete this request?">
+                <a class="button button-outline button-small" href="<?= e(url('requests.php?edit=' . $row['id'])) ?>" aria-label="<?= e(t('Edit %s', $row['word'])) ?>"><?= e(t('Edit')) ?></a>
+                <form method="post" action="<?= e(url('requests.php')) ?>" data-confirm="<?= e(t('Delete this request?')) ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="id" value="<?= e($row['id']) ?>">
-                    <button type="submit" class="button button-danger button-small" aria-label="Delete <?= e($row['word']) ?>">Delete</button>
+                    <button type="submit" class="button button-danger button-small" aria-label="<?= e(t('Delete %s', $row['word'])) ?>"><?= e(t('Delete')) ?></button>
                 </form>
             </div>
         </li>
@@ -154,20 +155,22 @@ require __DIR__ . '/includes/header.php';
     <?php endif; ?>
 </section>
 <?php else: ?>
-<p>Have a question, or need a sign we do not have? <a href="<?= e(url('login.php')) ?>">Log in</a> or <a href="<?= e(url('login.php?mode=register')) ?>">create an account</a> to ask us.</p>
+<p><?= t_html('Have a question, or need a sign we do not have? %s or %s to ask us.',
+    '<a href="' . e(url('login.php')) . '">' . e(t('Log in')) . '</a>',
+    '<a href="' . e(url('login.php?mode=register')) . '">' . e(t('create an account')) . '</a>') ?></p>
 <?php endif; ?>
 
 <section>
-    <h2>Answered questions</h2>
+    <h2><?= e(t('Answered questions')) ?></h2>
     <?php if (!$answered): ?>
-    <p>No answered questions yet.</p>
+    <p><?= e(t('No answered questions yet.')) ?></p>
     <?php else: ?>
     <ul class="card-grid">
         <?php foreach ($answered as $row): ?>
         <li class="card">
             <h3><?= e($row['word']) ?></h3>
             <p><?= nl2br(e($row['message'])) ?></p>
-            <p class="reply"><strong>Admin reply:</strong> <?= nl2br(e($row['admin_reply'])) ?></p>
+            <p class="reply"><strong><?= e(t('Admin reply:')) ?></strong> <?= nl2br(e($row['admin_reply'])) ?></p>
         </li>
         <?php endforeach; ?>
     </ul>

@@ -57,17 +57,17 @@ function error_page(int $code, string $title, string $message): void
     $pageTitle = $title;
     require __DIR__ . '/header.php';
     echo '<div class="page-head"><h1>' . e($title) . '</h1><p>' . e($message) . '</p></div>';
-    echo '<p><a class="button" href="' . e(url('index.php')) . '">Back to Home</a></p>';
+    echo '<p><a class="button" href="' . e(url('index.php')) . '">' . e(t('Back to Home')) . '</a></p>';
     require __DIR__ . '/footer.php';
     exit;
 }
 
-// Text description of a sign. Unfinished ones are marked [TO DO] in the database.
+// Text description of a sign, in the chosen language. Unfinished ones are marked [TO DO] in the database.
 function sign_description(array $sign): string
 {
     return str_starts_with($sign['description'], '[TO DO]')
-        ? 'Description coming soon.'
-        : $sign['description'];
+        ? t('Description coming soon.')
+        : local($sign, 'description');
 }
 
 // Print the YouTube video, uploaded video, GIF or image of a sign. $label is the alt text: the quiz
@@ -75,7 +75,7 @@ function sign_description(array $sign): string
 function sign_media(array $sign, ?string $label = null): void
 {
     $isQuiz = $label !== null;
-    $label = $label ?? 'How to sign: ' . $sign['word'];
+    $label = $label ?? t('How to sign: %s', $sign['word']);
     $media = url($sign['media_url']);
     $isYouTube = $sign['media_type'] === 'youtube';
     $still = sign_still($sign);   // also used for Lite Mode
@@ -94,8 +94,8 @@ function sign_media(array $sign, ?string $label = null): void
     // .full-media is hidden in Lite Mode; .lite-media is shown only in Lite Mode
     echo '<div class="full-media">';
     $slowReplay = '<p class="media-buttons">'
-        . '<button type="button" class="button button-small" data-action="slow" aria-pressed="false">Slow motion (0.5x)</button> '
-        . '<button type="button" class="button button-small" data-action="replay">Replay</button></p>';
+        . '<button type="button" class="button button-small" data-action="slow" aria-pressed="false">' . e(t('Slow motion (0.5x)')) . '</button> '
+        . '<button type="button" class="button button-small" data-action="replay">' . e(t('Replay')) . '</button></p>';
 
     if ($isYouTube) {
         // Only a small thumbnail is loaded at first. main.js replaces it with the YouTube
@@ -104,7 +104,7 @@ function sign_media(array $sign, ?string $label = null): void
         echo '<div class="youtube" data-youtube="' . e($id) . '" data-title="' . e($label) . '">'
            . '<a class="youtube-play" href="https://www.youtube.com/watch?v=' . e($id) . '">'
            . '<img src="' . e($still) . '" alt="" width="480" height="270" loading="lazy">'
-           . '<span>&#9654; Play video<span class="visually-hidden">: ' . e($label) . '</span></span></a></div>';
+           . '<span>&#9654; ' . e(t('Play video')) . '<span class="visually-hidden">: ' . e($label) . '</span></span></a></div>';
         echo $slowReplay;
     } elseif ($sign['media_type'] === 'video') {
         // preload="none": nothing is downloaded until the user presses play
@@ -115,7 +115,7 @@ function sign_media(array $sign, ?string $label = null): void
 
         // Browsers cannot slow down a GIF, so it only has Replay
         echo '<img src="' . e($media) . '" alt="' . e($label) . '" width="640" height="480" loading="lazy">';
-        echo '<p class="media-buttons"><button type="button" class="button button-small" data-action="replay">Replay</button></p>';
+        echo '<p class="media-buttons"><button type="button" class="button button-small" data-action="replay">' . e(t('Replay')) . '</button></p>';
     }
     echo '</div>';
     if ($isYouTube) {
@@ -136,10 +136,10 @@ function flipbook(array $sign, string $label, string $class = ''): void
 
     echo '<div class="flipbook ' . e($class) . '" data-video="' . e(rawurlencode($sign['media_url'])) . '" data-strip="' . e($strip) . '">'
        . '<img src="' . e(sign_still($sign)) . '" alt="' . e($label) . '" width="640" height="480" loading="lazy">'
-       . '<p class="flip-buttons"><button type="button" class="flip-button" data-flip="play"><span>Play</span><span class="visually-hidden">: ' . e($label) . '</span></button>';
+       . '<p class="flip-buttons"><button type="button" class="flip-button" data-flip="play"><span>' . e(t('Play')) . '</span><span class="visually-hidden">: ' . e($label) . '</span></button>';
     // Not in the quiz: the YouTube player shows the answer in its title
     if ($class === 'lite-media') {
-        echo ' <button type="button" class="flip-button" data-flip="video">Watch video<span class="visually-hidden">: ' . e($label) . '</span></button>';
+        echo ' <button type="button" class="flip-button" data-flip="video">' . e(t('Watch video')) . '<span class="visually-hidden">: ' . e($label) . '</span></button>';
     }
     echo '</p></div>';
 }
@@ -147,7 +147,7 @@ function flipbook(array $sign, string $label, string $class = ''): void
 // Readable name for a sign request status.
 function status_label(string $status): string
 {
-    $labels = ['new' => 'New', 'in_progress' => 'In Progress', 'resolved' => 'Resolved'];
+    $labels = ['new' => t('New'), 'in_progress' => t('In Progress'), 'resolved' => t('Resolved')];
     return $labels[$status] ?? $status;
 }
 
