@@ -1,0 +1,18 @@
+# Uploaded files can be viewed, but never run as programs.
+Options -Indexes -ExecCGI
+
+# 1. Block every file...
+Require all denied
+
+# 2. ...except these media types
+<FilesMatch "(?i)\.(mp4|webm|gif|jpe?g|png)$">
+    Require all granted
+</FilesMatch>
+
+# 3. Extra safety: never send a file here to PHP
+<FilesMatch "(?i)\.ph">
+    SetHandler none
+</FilesMatch>
+<IfModule php_module>
+    php_flag engine off
+</IfModule>

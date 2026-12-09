@@ -1,0 +1,22 @@
+# Do not list folder contents
+Options -Indexes
+
+# Block direct download of SQL and documentation files
+<FilesMatch "\.(sql|md)$">
+    Require all denied
+</FilesMatch>
+
+# ---------- Low bandwidth ----------
+# Compress text files before sending them
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript
+    </IfModule>
+</IfModule>
+
+# Let browsers keep static files for a month, so they are downloaded only once
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|jpe?g|png|gif|mp4|webm)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
