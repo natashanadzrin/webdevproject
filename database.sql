@@ -103,18 +103,18 @@ INSERT INTO users (id, name, email, password_hash, role) VALUES
 (2, 'Sample User', 'user@isyaratku.test',  '$2y$10$m5VXz7pkEDJ1WPx1uxl4huxvDkdKF4XnqCGLXn9aa811/NWd0Pww6',  'user');
 
 INSERT INTO categories (id, name, name_ms, description, description_ms) VALUES
-(1, 'Alphabet', 'Abjad',          'Fingerspelling letters, useful for names and new words.', 'Huruf ejaan jari, berguna untuk nama dan perkataan baharu.'),
-(2, 'Numbers', 'Nombor',           'Basic counting signs.', 'Isyarat asas untuk mengira.'),
-(3, 'Greetings', 'Ucapan',         'Polite everyday greetings and expressions.', 'Ucapan dan ungkapan harian yang sopan.'),
+(1, 'Alphabet', 'Abjad',          'Fingerspelling letters, useful for names and new words.', 'Huruf-huruf ejaan jari, berguna untuk mengeja nama dan perkataan baharu.'),
+(2, 'Numbers', 'Nombor',           'Basic counting signs.', 'Isyarat nombor asas untuk mengira.'),
+(3, 'Greetings', 'Ucapan',         'Polite everyday greetings and expressions.', 'Ucapan dan ungkapan sopan untuk kegunaan harian.'),
 (4, 'Family', 'Keluarga',            'Signs for the people closest to you.', 'Isyarat untuk orang yang paling rapat dengan anda.'),
-(5, 'Food', 'Makanan',              'Common words for eating and drinking.', 'Perkataan biasa untuk makan dan minum.'),
+(5, 'Food', 'Makanan',              'Common words for eating and drinking.', 'Perkataan biasa tentang makanan dan minuman.'),
 (6, 'Emergency Phrases', 'Frasa Kecemasan', 'Important signs for urgent situations.', 'Isyarat penting untuk situasi kecemasan.'),
-(7, 'Campus Words', 'Perkataan Kampus',      'Useful signs for university life.', 'Isyarat berguna untuk kehidupan di universiti.');
+(7, 'Campus Words', 'Perkataan Kampus',      'Useful signs for university life.', 'Isyarat yang berguna untuk kehidupan di universiti.');
 
 -- YouTube videos: Bahasa Isyarat Malaysia by MFD (Malaysian Federation of the Deaf).
 -- Descriptions that start with [TO DO] still have to be written.
 INSERT INTO signs (category_id, word, description, description_ms, media_type, media_url) VALUES
-(1, 'A', 'Fingerspelled letter A in the BIM manual alphabet. Used to spell names and words that have no sign of their own.', 'Huruf A dalam ejaan jari BIM. Digunakan untuk mengeja nama dan perkataan yang tiada isyaratnya sendiri.', 'youtube', 'mrtQKEIWYqc'),
+(1, 'A', 'Fingerspelled letter A in the BIM manual alphabet. Used to spell names and words that have no sign of their own.', 'Huruf A dalam ejaan jari BIM. Digunakan untuk mengeja nama dan perkataan yang tidak mempunyai isyarat khusus.', 'youtube', 'mrtQKEIWYqc'),
 (1, 'B', 'Fingerspelled letter B in the BIM manual alphabet.', 'Huruf B dalam ejaan jari BIM.', 'youtube', 'LdM4S6BST0g'),
 (1, 'C', 'Fingerspelled letter C in the BIM manual alphabet.', 'Huruf C dalam ejaan jari BIM.', 'youtube', 'Fbv-7HAS5wU'),
 (1, 'D', 'Fingerspelled letter D in the BIM manual alphabet.', 'Huruf D dalam ejaan jari BIM.', 'youtube', 'XKbgTKnANcY'),
@@ -124,24 +124,24 @@ INSERT INTO signs (category_id, word, description, description_ms, media_type, m
 (2, '3, Tiga (Three)', 'The number three.', 'Nombor tiga.', 'youtube', 'QvoSdxYjJQs'),
 (2, '4, Empat (Four)', 'The number four.', 'Nombor empat.', 'youtube', 'fTG6rB5aWxI'),
 (2, '5, Lima (Five)', 'The number five.', 'Nombor lima.', 'youtube', 'j1aq6NX9szI'),
-(3, 'Hai, Hello (Hi, Hello)', 'A casual greeting for friends and classmates when you meet them.', 'Ucapan santai untuk rakan dan rakan sekelas apabila anda berjumpa mereka.', 'youtube', 'J3Yts6SKxOQ'),
-(3, 'Terima kasih (Thank you)', 'Shows thanks after someone helps you or gives you something.', 'Menunjukkan penghargaan selepas seseorang membantu anda atau memberi anda sesuatu.', 'youtube', 'uQiZ5mBhers'),
-(3, 'Maaf (Sorry)', 'Apologises for a mistake. (BIM SignBank lists this as Maaf (II); Maaf (I) means \'excuse me\'.)', 'Memohon maaf atas sesuatu kesilapan. (BIM SignBank menyenaraikannya sebagai Maaf (II); Maaf (I) bermaksud \'tumpang tanya\'.)', 'youtube', 'WzP6REJMWwg'),
-(3, 'Apa khabar (How are you)', 'Asks how someone is doing. Usually follows a greeting.', 'Bertanya khabar seseorang. Biasanya digunakan selepas ucapan.', 'youtube', 'pIH-Ma-NyXw'),
+(3, 'Hai, Hello (Hi, Hello)', 'A casual greeting for friends and classmates when you meet them.', 'Ucapan mesra kepada kawan dan rakan sekelas apabila anda bertemu dengan mereka.', 'youtube', 'J3Yts6SKxOQ'),
+(3, 'Terima kasih (Thank you)', 'Shows thanks after someone helps you or gives you something.', 'Tanda penghargaan apabila seseorang membantu anda atau memberikan sesuatu kepada anda.', 'youtube', 'uQiZ5mBhers'),
+(3, 'Maaf (Sorry)', 'Apologises for a mistake. (BIM SignBank lists this as Maaf (II); Maaf (I) means \'excuse me\'.)', 'Untuk meminta maaf atas sesuatu kesilapan. (BIM SignBank menyenaraikannya sebagai Maaf (II); Maaf (I) bermaksud \'tumpang tanya\'.)', 'youtube', 'WzP6REJMWwg'),
+(3, 'Apa khabar (How are you)', 'Asks how someone is doing. Usually follows a greeting.', 'Untuk bertanya khabar seseorang. Biasanya digunakan selepas memberi salam.', 'youtube', 'pIH-Ma-NyXw'),
 (4, 'Emak, Ibu (Mother, Mom)', 'Refers to your mother.', 'Merujuk kepada ibu anda.', 'youtube', 'xqtJtDP7zBE'),
 (4, 'Bapa, Ayah (Father, Dad)', 'Refers to your father.', 'Merujuk kepada bapa anda.', 'youtube', '387R2ObhNFk'),
-(4, 'Abang (Elder brother)', 'Refers to an older brother. Also used to address an older man politely.', 'Merujuk kepada abang. Juga digunakan untuk memanggil lelaki yang lebih tua dengan sopan.', 'youtube', 'LoGOEPehHa4'),
-(4, 'Kakak (Elder sister)', 'Refers to an older sister. Also used to address an older woman politely.', 'Merujuk kepada kakak. Juga digunakan untuk memanggil wanita yang lebih tua dengan sopan.', 'youtube', 'U4Mf_p9DM0E'),
+(4, 'Abang (Elder brother)', 'Refers to an older brother. Also used to address an older man politely.', 'Merujuk kepada abang. Juga digunakan sebagai panggilan sopan kepada lelaki yang lebih tua.', 'youtube', 'LoGOEPehHa4'),
+(4, 'Kakak (Elder sister)', 'Refers to an older sister. Also used to address an older woman politely.', 'Merujuk kepada kakak. Juga digunakan sebagai panggilan sopan kepada wanita yang lebih tua.', 'youtube', 'U4Mf_p9DM0E'),
 (5, 'Makan, Makanan (Eat, Food)', 'Means to eat, or food in general. Useful for asking someone to join a meal.', 'Bermaksud makan, atau makanan secara umum. Berguna untuk mengajak seseorang makan bersama.', 'youtube', 'TjRPpGqBfDM'),
-(5, 'Minum, Minuman (Drink, Drinks)', 'Means to drink, or a drink. Useful when ordering at a stall.', 'Bermaksud minum, atau minuman. Berguna semasa memesan di gerai.', 'youtube', '_3VQDFUTPgU'),
-(5, 'Nasi (Rice)', 'Cooked rice, the base of most Malaysian meals.', 'Nasi yang dimasak, makanan asas kebanyakan hidangan di Malaysia.', 'youtube', 'x3MUXiqqXIk'),
-(5, 'Air (Water)', 'Water, for drinking or in general.', 'Air, untuk diminum atau secara umum.', 'youtube', '6OcFfrXHt6Y'),
+(5, 'Minum, Minuman (Drink, Drinks)', 'Means to drink, or a drink. Useful when ordering at a stall.', 'Bermaksud minum, atau minuman. Berguna semasa memesan minuman di gerai.', 'youtube', '_3VQDFUTPgU'),
+(5, 'Nasi (Rice)', 'Cooked rice, the base of most Malaysian meals.', 'Nasi, makanan ruji bagi kebanyakan hidangan di Malaysia.', 'youtube', 'x3MUXiqqXIk'),
+(5, 'Air (Water)', 'Water, for drinking or in general.', 'Air, sama ada untuk diminum atau kegunaan lain.', 'youtube', '6OcFfrXHt6Y'),
 (6, 'Tolong / Bantu (Help, Assist)', 'Asks for help or offers help. Different from \'Tolong(lah)\', which means \'please\'.', 'Meminta atau menawarkan bantuan. Berbeza daripada \'Tolong(lah)\', yang bermaksud \'sila\'.', 'youtube', 'NV1FIqb3k-0'),
-(6, 'Sakit, Penyakit (Sick, Disease)', 'Says that someone is ill or in pain.', 'Menyatakan bahawa seseorang sakit atau berasa sakit.', 'youtube', 'Bt95tREA6cw'),
+(6, 'Sakit, Penyakit (Sick, Disease)', 'Says that someone is ill or in pain.', 'Untuk menyatakan bahawa seseorang sedang sakit atau berasa tidak sihat.', 'youtube', 'Bt95tREA6cw'),
 (6, 'Polis (Police)', 'The police. Useful when reporting a crime or asking for help.', 'Polis. Berguna semasa melaporkan jenayah atau meminta bantuan.', 'youtube', 'xCWQ58uHY40'),
-(6, 'Hospital', 'The hospital. Useful for giving or asking directions in an emergency.', 'Hospital. Berguna untuk memberi atau bertanya arah semasa kecemasan.', 'youtube', 'C4iZeB0Hw1c'),
+(6, 'Hospital', 'The hospital. Useful for giving or asking directions in an emergency.', 'Hospital. Berguna untuk bertanya atau menunjukkan arah semasa kecemasan.', 'youtube', 'C4iZeB0Hw1c'),
 (7, 'Pelajar (Student)', 'A student at a school, college or university.', 'Pelajar di sekolah, kolej atau universiti.', 'youtube', 'v6XUWKmZ8HI'),
-(7, 'Pensyarah (Lecturer)', 'A university or college lecturer.', 'Pensyarah universiti atau kolej.', 'youtube', 'fMYSYS7zuZQ'),
+(7, 'Pensyarah (Lecturer)', 'A university or college lecturer.', 'Pensyarah di universiti atau kolej.', 'youtube', 'fMYSYS7zuZQ'),
 (7, 'Perpustakaan (Library)', 'The library.', 'Perpustakaan.', 'youtube', 'yG12wX1g4Fk'),
 (7, 'Kelas (Class)', 'A class or classroom.', 'Kelas atau bilik darjah.', 'youtube', 'Dtpt1rppR4s'),
 (1, 'E', 'Fingerspelled letter E in the BIM manual alphabet.', 'Huruf E dalam ejaan jari BIM.', 'youtube', 'Sxv8yrdfT9Q'),
@@ -167,7 +167,7 @@ INSERT INTO signs (category_id, word, description, description_ms, media_type, m
 (1, 'Z', 'Fingerspelled letter Z in the BIM manual alphabet.', 'Huruf Z dalam ejaan jari BIM.', 'youtube', 'pnS4sNqK0yE'),
 (3, 'Sama-sama (You are welcome)', 'The usual reply when someone says thank you.', 'Balasan biasa apabila seseorang mengucapkan terima kasih.', 'youtube', 'DBCRj6JNGgk'),
 (4, 'Kawan (Friend)', 'Refers to a friend or classmate.', 'Merujuk kepada kawan atau rakan sekelas.', 'youtube', 'QmiidvjtTM0'),
-(5, 'Nasi lemak', 'Malaysia\'s well-known coconut rice dish, eaten at breakfast or any time.', 'Hidangan nasi santan yang terkenal di Malaysia, dimakan semasa sarapan atau pada bila-bila masa.', 'youtube', 'KhvAfNIrEs4'),
+(5, 'Nasi lemak', 'Malaysia\'s well-known coconut rice dish, eaten at breakfast or any time.', 'Hidangan nasi bersantan yang terkenal di Malaysia, dimakan ketika sarapan atau pada bila-bila masa sahaja.', 'youtube', 'KhvAfNIrEs4'),
 (6, 'Kecemasan (Emergency)', 'Signals an urgent situation that needs immediate attention.', 'Menandakan situasi mendesak yang memerlukan perhatian segera.', 'youtube', 'NKla-3c8Yr4'),
 (7, 'Universiti (University)', 'A university.', 'Universiti.', 'youtube', 'bFnPUncCkb4');
 

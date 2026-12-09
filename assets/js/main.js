@@ -26,7 +26,7 @@ const TEXTS = {
     en: { required: 'This field is required.', noMatch: 'The passwords do not match.',
           tooBig: 'The file must be %s MB or smaller.', play: 'Play', pause: 'Pause' },
     ms: { required: 'Ruangan ini wajib diisi.', noMatch: 'Kata laluan tidak sepadan.',
-          tooBig: 'Fail mestilah %s MB atau lebih kecil.', play: 'Main', pause: 'Jeda' }
+          tooBig: 'Saiz fail mestilah tidak melebihi %s MB.', play: 'Main', pause: 'Jeda' }
 };
 const TEXT = TEXTS[document.documentElement.lang] || TEXTS.en;
 
